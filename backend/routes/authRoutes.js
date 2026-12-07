@@ -7,7 +7,8 @@ import { upload } from '../middleware/uploadMiddleware.js';
 import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
-const generateToken = (id, role) => jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '7d' });
+const generateToken = (id, role) =>
+  jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
 // User Registration
 router.post('/register/user', async (req, res) => {
@@ -17,8 +18,19 @@ router.post('/register/user', async (req, res) => {
     if (exists) return res.status(400).json({ message: 'Email already registered' });
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({ fullName, phone, location, email, password: hashedPassword });
-    res.status(201).json({ token: generateToken(user._id, 'user'), role: 'user', name: user.fullName });
+    const user = await User.create({
+      fullName,
+      phone,
+      location,
+      email,
+      password: hashedPassword
+    });
+
+    res.status(201).json({
+      token: generateToken(user._id, 'user'),
+      role: 'user',
+      name: user.fullName
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -32,13 +44,19 @@ router.post('/register/org', upload.array('photos', 5), async (req, res) => {
     if (exists) return res.status(400).json({ message: 'Organization email already exists' });
 
     const parsedCrops = JSON.parse(crops);
-    if (!parsedCrops.length) return res.status(400).json({ message: 'At least one crop is required' });
+    if (!parsedCrops.length) {
+      return res.status(400).json({ message: 'At least one crop is required' });
+    }
 
     const photoPaths = req.files.map((f) => `/uploads/${f.filename}`);
     const hashedPassword = await bcrypt.hash(password, 10);
 
     await Organization.create({
-      ownerName, phone, location, orgName, email,
+      ownerName,
+      phone,
+      location,
+      orgName,
+      email,
       password: hashedPassword,
       photos: photoPaths,
       crops: parsedCrops,
@@ -51,39 +69,52 @@ router.post('/register/org', upload.array('photos', 5), async (req, res) => {
   }
 });
 
-// Unified Login for User, Organization, and Admin
+// Single Unified Login (Automatically detects Admin, User, or Organization)
 router.post('/login', async (req, res) => {
   try {
-    const { email, password, role } = req.body;
+    const { email, password } = req.body;
 
-    if (role === 'admin') {
-      if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
-        return res.json({ token: generateToken('admin', 'admin'), role: 'admin', name: 'System Admin' });
-      }
-      return res.status(401).json({ message: 'Invalid admin credentials' });
+    // 1. Check Admin credentials
+    if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
+      return res.json({
+        token: generateToken('admin', 'admin'),
+        role: 'admin',
+        name: 'System Admin'
+      });
     }
 
-    if (role === 'user') {
-      const user = await User.findOne({ email });
-      if (!user || !(await bcrypt.compare(password, user.password))) {
-        return res.status(401).json({ message: 'Invalid email or password' });
-      }
-      return res.json({ token: generateToken(user._id, 'user'), role: 'user', name: user.fullName });
+    // 2. Check User account
+    const user = await User.findOne({ email });
+    if (user) {
+      const isMatch = await bcrypt.compare(password, user.password);
+      if (!isMatch) return res.status(401).json({ message: 'Invalid email or password' });
+      return res.json({
+        token: generateToken(user._id, 'user'),
+        role: 'user',
+        name: user.fullName
+      });
     }
 
-    if (role === 'org') {
-      const org = await Organization.findOne({ email });
-      if (!org || !(await bcrypt.compare(password, org.password))) {
-        return res.status(401).json({ message: 'Invalid email or password' });
-      }
+    // 3. Check Organization account
+    const org = await Organization.findOne({ email });
+    if (org) {
+      const isMatch = await bcrypt.compare(password, org.password);
+      if (!isMatch) return res.status(401).json({ message: 'Invalid email or password' });
+
       if (org.status === 'Pending') {
         return res.status(403).json({ message: 'Your organization is still pending admin approval.' });
       }
       if (org.status === 'Rejected') {
         return res.status(403).json({ message: 'Your organization registration was rejected by admin.' });
       }
-      return res.json({ token: generateToken(org._id, 'org'), role: 'org', name: org.orgName });
+      return res.json({
+        token: generateToken(org._id, 'org'),
+        role: 'org',
+        name: org.orgName
+      });
     }
+
+    return res.status(401).json({ message: 'Invalid email or password' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
