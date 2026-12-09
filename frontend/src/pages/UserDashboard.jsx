@@ -74,13 +74,8 @@ export default function UserDashboard() {
   const navigate = useNavigate();
   const userName = localStorage.getItem('name');
 
-  const fetchOrgs = async (
-    orgNameQuery = nameSearch,
-    filter = filterBy,
-    cropVal = selectedCropItem
-  ) => {
+  const fetchOrgs = async (filter = filterBy, cropVal = selectedCropItem) => {
     const params = new URLSearchParams();
-    if (orgNameQuery.trim() !== '') params.append('nameSearch', orgNameQuery);
     params.append('filterBy', filter);
     if (filter === 'crop' && cropVal) params.append('cropItem', cropVal);
 
@@ -99,7 +94,7 @@ export default function UserDashboard() {
   };
 
   useEffect(() => {
-    fetchOrgs('', 'location', selectedCropItem);
+    fetchOrgs('location', selectedCropItem);
     fetchHistory();
     fetchProfile();
   }, []);
@@ -208,6 +203,12 @@ export default function UserDashboard() {
     fetchHistory();
   };
 
+  // Instant case-insensitive starts-with filtering so 'H' matches 'Harshitha' immediately
+  const trimmedSearch = nameSearch.trim().toLowerCase();
+  const visibleOrgs = trimmedSearch
+    ? orgs.filter((org) => org.orgName.trim().toLowerCase().startsWith(trimmedSearch))
+    : orgs;
+
   // Only show notification badge & banner for newly confirmed bookings not yet viewed
   const unseenConfirmedBookings = bookings.filter(
     (b) => b.orgBookingStatus === 'Accepted' && !seenConfirmedIds.includes(b._id)
@@ -284,7 +285,7 @@ export default function UserDashboard() {
                 setDurationDays(1);
                 setDesiredCrops([{ cropName: '', quantityKg: '' }]);
                 setMatchedOrgs([]);
-                fetchOrgs('', 'location', selectedCropItem);
+                fetchOrgs('location', selectedCropItem);
               }}
               className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-3 bg-sky-500 text-white rounded-xl font-semibold shadow-sm hover:bg-sky-600 transition"
             >
@@ -303,7 +304,7 @@ export default function UserDashboard() {
 
       {/* Main Content */}
       <main className="flex-1 p-8 overflow-y-auto">
-        <div className="bg-linear-to-r from-sky-600 to-sky-500 text-white p-6 rounded-2xl shadow-sm mb-6">
+        <div className="bg-gradient-to-r from-sky-600 to-sky-500 text-white p-6 rounded-2xl shadow-sm mb-6">
           <h2 className="text-2xl font-bold">Welcome back, {userName}!</h2>
           <p className="text-sky-100 text-sm mt-1">
             {profile?.location
@@ -580,22 +581,18 @@ export default function UserDashboard() {
           </div>
         )}
 
-        {/* TAB: Dashboard (Case-Insensitive Search + Filter + Clickable Org Name vs Book Now Button) */}
+        {/* TAB: Dashboard (Instant Starts-With Search + Filter + Clickable Org Name vs Book Now Button) */}
         {tab === 'dashboard' && !selectedOrg && !viewingOrg && (
           <>
             <div className="bg-white p-4 rounded-2xl shadow-sm border border-sky-100 mb-6 space-y-3">
               <div className="flex flex-col md:flex-row gap-3">
-                {/* Left: Case-Insensitive Organization Name Search */}
+                {/* Left: Instant Starts-With Organization Name Search */}
                 <div className="relative flex-1">
                   <Search className="w-5 h-5 text-slate-400 absolute left-3 top-3" />
                   <input
                     placeholder="Search by Organization Name..."
                     value={nameSearch}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setNameSearch(val);
-                      fetchOrgs(val, filterBy, selectedCropItem);
-                    }}
+                    onChange={(e) => setNameSearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-sky-400"
                   />
                 </div>
@@ -606,7 +603,7 @@ export default function UserDashboard() {
                   onChange={(e) => {
                     const selectedFilter = e.target.value;
                     setFilterBy(selectedFilter);
-                    fetchOrgs(nameSearch, selectedFilter, selectedCropItem);
+                    fetchOrgs(selectedFilter, selectedCropItem);
                   }}
                   className="px-4 py-2.5 bg-sky-50 border border-sky-200 rounded-xl font-semibold text-sky-800 outline-none focus:ring-2 focus:ring-sky-400"
                 >
@@ -625,7 +622,7 @@ export default function UserDashboard() {
                       setSelectedCategory(cat);
                       const firstItem = PRODUCE_CATEGORIES[cat][0];
                       setSelectedCropItem(firstItem);
-                      fetchOrgs(nameSearch, 'crop', firstItem);
+                      fetchOrgs('crop', firstItem);
                     }}
                     className="px-4 py-2 bg-white border border-slate-200 rounded-xl font-medium text-slate-700 outline-none focus:ring-2 focus:ring-sky-400"
                   >
@@ -641,7 +638,7 @@ export default function UserDashboard() {
                     onChange={(e) => {
                       const item = e.target.value;
                       setSelectedCropItem(item);
-                      fetchOrgs(nameSearch, 'crop', item);
+                      fetchOrgs('crop', item);
                     }}
                     className="flex-1 px-4 py-2 bg-white border border-slate-200 rounded-xl font-semibold text-sky-700 outline-none focus:ring-2 focus:ring-sky-400"
                   >
@@ -655,13 +652,13 @@ export default function UserDashboard() {
               )}
             </div>
 
-            {orgs.length === 0 ? (
+            {visibleOrgs.length === 0 ? (
               <div className="bg-white p-8 rounded-2xl text-center text-slate-500 border border-sky-100">
                 No approved cold storage organizations found matching your search/filter.
               </div>
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {orgs.map((org) => (
+                {visibleOrgs.map((org) => (
                   <div
                     key={org._id}
                     className="bg-white rounded-2xl shadow-sm border border-sky-100 overflow-hidden flex flex-col justify-between hover:border-sky-300 transition"
@@ -961,11 +958,11 @@ export default function UserDashboard() {
           </div>
         )}
 
-        {/* TAB: My Profile (Refined UI) */}
+        {/* TAB: My Profile */}
         {tab === 'profile' && profile && (
           <div className="bg-white rounded-2xl shadow-sm border border-sky-100 max-w-2xl overflow-hidden">
             {/* Profile Header Banner */}
-            <div className="bg-linear-to-r from-sky-500 to-sky-400 px-6 py-8 text-white flex items-center gap-4">
+            <div className="bg-gradient-to-r from-sky-500 to-sky-400 px-6 py-8 text-white flex items-center gap-4">
               <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl font-extrabold border border-white/30">
                 {profile.fullName?.charAt(0).toUpperCase()}
               </div>

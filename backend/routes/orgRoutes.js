@@ -10,16 +10,19 @@ const router = express.Router();
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Get all approved organizations
-// - `nameSearch`: Case-insensitive search by Organization Name
+// - `nameSearch`: Case-insensitive prefix (starts-with) search by Organization Name
 // - `filterBy`: 'location' (default, sorted nearest to user's location first) or 'crop'
 router.get('/approved', protect(['user']), async (req, res) => {
   try {
     const { nameSearch, filterBy, cropItem } = req.query;
     const query = { status: 'Approved' };
 
-    // Case-insensitive search by Organization Name
+    // Starts-with (^) case-insensitive search so 'H' matches 'Harshitha' and NOT 'Keerthana'
     if (nameSearch && nameSearch.trim() !== '') {
-      query.orgName = { $regex: escapeRegex(nameSearch.trim()), $options: 'i' };
+      query.orgName = {
+        $regex: `^${escapeRegex(nameSearch.trim())}`,
+        $options: 'i'
+      };
     }
 
     // Filter by specific crop/flower/spice (case-insensitive)
