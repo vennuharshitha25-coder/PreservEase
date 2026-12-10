@@ -31,7 +31,7 @@ export default function Login() {
           <Snowflake className="w-6 h-6 text-sky-500" />
           <span>PreservEase</span>
         </div>
-        <h2 className="text-2xl font-bold text-center text-slate-900 mb-6">Login to Your Account</h2>
+        <h2 className="text-2xl font-bold text-center text-slate-900 mb-6">Login</h2>
 
         {error && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
