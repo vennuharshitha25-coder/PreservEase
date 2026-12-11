@@ -67,11 +67,11 @@ export default function Home() {
           className="absolute inset-0 grid grid-cols-2 md:grid-cols-4 grid-rows-2 gap-1.5 scale-105   pointer-events-none select-none"
         >
           {BACKGROUND_PHOTOS.map((src, idx) => (
-            <div key={idx} className="w-full h-full overflow-hidden bg-sky-100">
+            <div key={idx} className="w-full h-full overflow-hidden bg-sky-100 opacity-35">
               <img
                 src={src}
                 alt=""
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover "
               />
             </div>
           ))}

@@ -6,19 +6,16 @@ import { upload } from '../middleware/uploadMiddleware.js';
 
 const router = express.Router();
 
-// Create a booking request with crop photos
 router.post('/', protect(['user']), upload.array('cropPhotos', 5), async (req, res) => {
   try {
     const { organizationId, items, startDate, durationDays } = req.body;
     const parsedItems = JSON.parse(items); // [{ cropName, quantityKg }]
     const days = Number(durationDays);
 
-    // Validate duration (1 to 30 days max)
     if (!days || days < 1 || days > 30) {
       return res.status(400).json({ message: 'Duration must be between 1 and 30 days.' });
     }
 
-    // Validate startDate is from tomorrow onwards
     const selectedStart = new Date(startDate);
     selectedStart.setHours(0, 0, 0, 0);
 
@@ -67,7 +64,6 @@ router.post('/', protect(['user']), upload.array('cropPhotos', 5), async (req, r
   }
 });
 
-// Get logged-in user's booking history
 router.get('/my-bookings', protect(['user']), async (req, res) => {
   try {
     const bookings = await Booking.find({ user: req.user.id })
@@ -79,7 +75,6 @@ router.get('/my-bookings', protect(['user']), async (req, res) => {
   }
 });
 
-// Re-upload photos if admin rejected user verification
 router.put('/:id/reupload', protect(['user']), upload.array('cropPhotos', 5), async (req, res) => {
   try {
     const photoPaths = req.files.map((f) => `/uploads/${f.filename}`);
