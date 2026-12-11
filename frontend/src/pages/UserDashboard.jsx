@@ -47,7 +47,6 @@ export default function UserDashboard() {
   const [bookings, setBookings] = useState([]);
   const [profile, setProfile] = useState(null);
 
-  // Track which confirmed bookings the user has already seen
   const [seenConfirmedIds, setSeenConfirmedIds] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('seenConfirmedBookings') || '[]');
@@ -56,18 +55,15 @@ export default function UserDashboard() {
     }
   });
 
-  // View Organization Details state vs Direct Booking state
   const [viewingOrg, setViewingOrg] = useState(null);
   const [selectedOrg, setSelectedOrg] = useState(null);
 
-  // Booking form state
   const [desiredCrops, setDesiredCrops] = useState([{ cropName: '', quantityKg: '' }]);
   const [startDate, setStartDate] = useState(tomorrowDate);
   const [durationDays, setDurationDays] = useState(1);
   const [cropPhotos, setCropPhotos] = useState([]);
   const [matchedOrgs, setMatchedOrgs] = useState([]);
 
-  // Re-upload state for rejected bookings
   const [reuploadId, setReuploadId] = useState(null);
   const [reuploadFiles, setReuploadFiles] = useState([]);
 
@@ -106,7 +102,6 @@ export default function UserDashboard() {
     navigate('/login');
   };
 
-  // Mark all currently confirmed bookings as seen once user views Booking History
   const openHistoryTab = () => {
     setTab('history');
     setSelectedOrg(null);
@@ -203,20 +198,18 @@ export default function UserDashboard() {
     fetchHistory();
   };
 
-  // Instant case-insensitive starts-with filtering so 'H' matches 'Harshitha' immediately
   const trimmedSearch = nameSearch.trim().toLowerCase();
   const visibleOrgs = trimmedSearch
     ? orgs.filter((org) => org.orgName.trim().toLowerCase().startsWith(trimmedSearch))
     : orgs;
 
-  // Only show notification badge & banner for newly confirmed bookings not yet viewed
   const unseenConfirmedBookings = bookings.filter(
     (b) => b.orgBookingStatus === 'Accepted' && !seenConfirmedIds.includes(b._id)
   );
 
   return (
     <div className="min-h-screen flex bg-sky-50">
-      {/* Left Fixed Sidebar */}
+
       <aside className="w-64 bg-white border-r border-sky-100 p-6 flex flex-col justify-between">
         <div>
           <h1 className="text-2xl font-bold text-sky-600 mb-8">PreservEase</h1>
@@ -302,9 +295,8 @@ export default function UserDashboard() {
         </button>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 p-8 overflow-y-auto">
-        <div className="bg-gradient-to-r from-sky-600 to-sky-500 text-white p-6 rounded-2xl shadow-sm mb-6">
+        <div className="bg-linear-to-r from-sky-600 to-sky-500 text-white p-6 rounded-2xl shadow-sm mb-6">
           <h2 className="text-2xl font-bold">Welcome back, {userName}!</h2>
           <p className="text-sky-100 text-sm mt-1">
             {profile?.location
@@ -313,7 +305,6 @@ export default function UserDashboard() {
           </p>
         </div>
 
-        {/* One-Time Booking Confirmed Notification Banner */}
         {unseenConfirmedBookings.length > 0 && tab === 'dashboard' && !selectedOrg && !viewingOrg && (
           <div className="mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -340,7 +331,6 @@ export default function UserDashboard() {
           </div>
         )}
 
-        {/* Cold Storage Organization Details View (Triggered when clicking Organization Name) */}
         {viewingOrg && !selectedOrg && (
           <div className="bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden mb-8">
             <div className="p-6 border-b border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -365,7 +355,6 @@ export default function UserDashboard() {
             </div>
 
             <div className="p-6 space-y-6">
-              {/* Facility Photo Gallery */}
               {viewingOrg.photos && viewingOrg.photos.length > 0 && (
                 <div>
                   <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
@@ -384,7 +373,6 @@ export default function UserDashboard() {
                 </div>
               )}
 
-              {/* Owner & Facility Contact Details */}
               <div className="grid sm:grid-cols-3 gap-4">
                 <div className="p-4 bg-sky-50/70 border border-sky-100 rounded-xl">
                   <p className="text-xs text-slate-500">Owner / Manager</p>
@@ -406,7 +394,6 @@ export default function UserDashboard() {
                 </div>
               </div>
 
-              {/* Supported Produce & Daily Pricing Table */}
               <div>
                 <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
                   Supported Crops, Temperatures & Daily Rates
@@ -442,7 +429,6 @@ export default function UserDashboard() {
           </div>
         )}
 
-        {/* Specific Organization Booking Form Panel */}
         {selectedOrg && (
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-200 mb-8">
             <div className="flex justify-between items-center mb-4">
@@ -533,7 +519,6 @@ export default function UserDashboard() {
                 </span>
               </div>
 
-              {/* Neat Crop Photo Upload Card */}
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-2">
                   Actual Produce / Crop Photos (Mandatory for Admin Verification)
@@ -581,7 +566,6 @@ export default function UserDashboard() {
           </div>
         )}
 
-        {/* TAB: Dashboard (Instant Starts-With Search + Filter + Clickable Org Name vs Book Now Button) */}
         {tab === 'dashboard' && !selectedOrg && !viewingOrg && (
           <>
             <div className="bg-white p-4 rounded-2xl shadow-sm border border-sky-100 mb-6 space-y-3">
@@ -596,8 +580,6 @@ export default function UserDashboard() {
                     className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-sky-400"
                   />
                 </div>
-
-                {/* Right: Filter Dropdown */}
                 <select
                   value={filterBy}
                   onChange={(e) => {
@@ -612,7 +594,6 @@ export default function UserDashboard() {
                 </select>
               </div>
 
-              {/* Produce Sub-Dropdowns when Filter is set to Crop / Flowers / Spices */}
               {filterBy === 'crop' && (
                 <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-100">
                   <select
@@ -664,7 +645,6 @@ export default function UserDashboard() {
                     className="bg-white rounded-2xl shadow-sm border border-sky-100 overflow-hidden flex flex-col justify-between hover:border-sky-300 transition"
                   >
                     <div>
-                      {/* Organization Registration Photo Banner */}
                       {org.photos && org.photos.length > 0 ? (
                         <div
                           onClick={() => setViewingOrg(org)}
@@ -691,7 +671,6 @@ export default function UserDashboard() {
                       )}
 
                       <div className="p-5">
-                        {/* Clicking Organization Name opens Organization Details */}
                         <button
                           type="button"
                           onClick={() => setViewingOrg(org)}
@@ -721,7 +700,6 @@ export default function UserDashboard() {
                       </div>
                     </div>
 
-                    {/* Clicking Button goes directly to Booking Form */}
                     <div className="px-5 pb-5">
                       <button
                         onClick={() => openOrgBooking(org)}
@@ -737,7 +715,6 @@ export default function UserDashboard() {
           </>
         )}
 
-        {/* TAB: Method 1 Book Storage Flow */}
         {tab === 'bookFlow' && !selectedOrg && (
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100">
             <h3 className="text-xl font-bold text-slate-900 mb-4">
@@ -845,7 +822,6 @@ export default function UserDashboard() {
           </div>
         )}
 
-        {/* TAB: Booking History */}
         {tab === 'history' && (
           <div className="space-y-4">
             {bookings.length === 0 ? (
@@ -958,11 +934,9 @@ export default function UserDashboard() {
           </div>
         )}
 
-        {/* TAB: My Profile */}
         {tab === 'profile' && profile && (
           <div className="bg-white rounded-2xl shadow-sm border border-sky-100 max-w-2xl overflow-hidden">
-            {/* Profile Header Banner */}
-            <div className="bg-gradient-to-r from-sky-500 to-sky-400 px-6 py-8 text-white flex items-center gap-4">
+            <div className="bg-linear-to-r from-sky-500 to-sky-400 px-6 py-8 text-white flex items-center gap-4">
               <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl font-extrabold border border-white/30">
                 {profile.fullName?.charAt(0).toUpperCase()}
               </div>
@@ -974,7 +948,6 @@ export default function UserDashboard() {
               </div>
             </div>
 
-            {/* Profile Info Cards */}
             <div className="p-6 space-y-6">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="p-4 bg-sky-50/70 border border-sky-100 rounded-xl flex items-start gap-3">
@@ -1014,7 +987,6 @@ export default function UserDashboard() {
                 </div>
               </div>
 
-              {/* Quick Booking Summary */}
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-sm">
                 <span className="text-slate-600">Total Storage Bookings Made</span>
                 <span className="px-3 py-1 bg-sky-100 text-sky-800 font-bold rounded-lg">
@@ -1025,7 +997,6 @@ export default function UserDashboard() {
           </div>
         )}
 
-        {/* TAB: Help & Support */}
         {tab === 'support' && (
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100 max-w-xl">
             <h3 className="text-xl font-bold text-slate-900 mb-3">Help & Support</h3>

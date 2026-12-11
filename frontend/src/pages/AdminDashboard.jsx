@@ -37,7 +37,6 @@ export default function AdminDashboard() {
     navigate('/login');
   };
 
-  // Filtered lists for Pending vs History
   const pendingOrgs = orgs.filter((o) => o.status === 'Pending');
   const historyOrgs = orgs.filter((o) => o.status !== 'Pending');
 
@@ -46,7 +45,6 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen flex bg-sky-50">
-      {/* Left Fixed Sidebar */}
       <aside className="w-64 bg-white border-r border-sky-100 p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-2 text-2xl font-bold text-sky-600 mb-8">
@@ -94,7 +92,6 @@ export default function AdminDashboard() {
         </button>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 p-8 overflow-y-auto">
         <div className="bg-linear-to-r from-sky-700 to-sky-600 text-white p-6 rounded-2xl shadow-sm mb-8">
           <h1 className="text-2xl font-bold">PreservEase Admin Verification Portal</h1>
@@ -105,10 +102,8 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        {/* TAB 1: ONLY PENDING REQUESTS */}
         {tab === 'pending' && (
           <>
-            {/* Section A: Pending Organization Registrations */}
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100 mb-8">
               <h2 className="text-xl font-bold text-slate-900 mb-4">
                 1. Pending Organization Registrations ({pendingOrgs.length})
@@ -172,7 +167,6 @@ export default function AdminDashboard() {
               )}
             </div>
 
-            {/* Section B: Pending User Produce-Photo Verifications */}
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100">
               <h2 className="text-xl font-bold text-slate-900 mb-4">
                 2. Pending User Produce-Photo Verifications ({pendingBookings.length})
@@ -234,10 +228,8 @@ export default function AdminDashboard() {
           </>
         )}
 
-        {/* TAB 2: ACTIVITY HISTORY (APPROVED & REJECTED) */}
         {tab === 'history' && (
           <>
-            {/* History Section A: Verified Organizations */}
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100 mb-8">
               <h2 className="text-xl font-bold text-slate-900 mb-4">
                 Organization Verification History ({historyOrgs.length})
@@ -286,7 +278,6 @@ export default function AdminDashboard() {
               )}
             </div>
 
-            {/* History Section B: Verified User Produce Photos */}
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100">
               <h2 className="text-xl font-bold text-slate-900 mb-4">
                 User Produce-Photo Verification History ({historyBookings.length})

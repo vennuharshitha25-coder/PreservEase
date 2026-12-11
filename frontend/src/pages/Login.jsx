@@ -81,7 +81,6 @@ export default function Login() {
           </button>
         </form>
 
-        {/* Registration Links */}
         <div className="mt-6 pt-4 border-t border-slate-100 text-center text-sm text-slate-600">
           <span>New here? Register as </span>
           <Link to="/register/user" className="text-sky-600 font-semibold hover:underline">

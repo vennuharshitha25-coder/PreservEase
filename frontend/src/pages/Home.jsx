@@ -25,7 +25,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
-      {/* Top Minimal Navbar */}
+=
       <header className="w-full bg-white border-b border-sky-100 px-6 md:px-12 py-4 flex items-center justify-between z-20">
         <Link to="/" className="flex items-center gap-2 text-xl font-bold text-slate-900">
           <Snowflake className="w-6 h-6 text-sky-500" />
@@ -60,9 +60,8 @@ export default function Home() {
         )}
       </header>
 
-      {/* Full-Screen Hero with Blurred Photo-Collage Background */}
       <main className="relative flex-1 flex items-center justify-center overflow-hidden">
-        {/* Background Photo Grid */}
+
         <div
           aria-hidden="true"
           className="absolute inset-0 grid grid-cols-2 md:grid-cols-4 grid-rows-2 gap-1.5 scale-105   pointer-events-none select-none"
@@ -72,19 +71,17 @@ export default function Home() {
               <img
                 src={src}
                 alt=""
-                className="w-full h-full object-cover grayscale-[20%]"
+                className="w-full h-full object-cover"
               />
             </div>
           ))}
         </div>
 
-        {/* Soft White & Electric-Blue Tint Overlay for Crisp Readability */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/70 to-sky-50/80"
+          className="absolute inset-0 bg-linaer-to-b from-white/75 via-white/70 to-sky-50/80"
         />
 
-        {/* Centered Hero Copy & Single CTA Button */}
         <div className="relative z-10 max-w-3xl mx-auto px-6 text-center">
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 leading-tight">
             Preserve Harvests. <span className="text-sky-500">Prevent Waste.</span>

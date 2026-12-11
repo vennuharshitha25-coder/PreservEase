@@ -200,7 +200,6 @@ export default function RegisterOrg() {
             </div>
           </div>
 
-          {/* Facility Photos Upload */}
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1.5">
               Cold Storage Facility Photos (Up to 5 images)
@@ -237,7 +236,6 @@ export default function RegisterOrg() {
             )}
           </div>
 
-          {/* Supported Crops, Temperatures & Daily Rates */}
           <div className="pt-2">
             <div className="flex justify-between items-center mb-2">
               <label className="text-sm font-semibold text-slate-700">
@@ -305,7 +303,6 @@ export default function RegisterOrg() {
             </div>
           </div>
 
-          {/* Terms and Conditions Checkbox + Clickable Link */}
           <div className="flex items-start gap-2.5 pt-2">
             <input
               id="orgTermsCheckbox"
@@ -342,11 +339,10 @@ export default function RegisterOrg() {
         </div>
       </div>
 
-      {/* Terms and Conditions Pop-up Modal */}
       {showTermsModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white max-w-lg w-full rounded-2xl shadow-xl border border-sky-100 overflow-hidden">
-            <div className="bg-gradient-to-r from-sky-600 to-sky-500 px-6 py-4 text-white flex items-center justify-between">
+            <div className="bg-linaer-to-r from-sky-600 to-sky-500 px-6 py-4 text-white flex items-center justify-between">
               <div className="flex items-center gap-2 font-bold text-lg">
                 <ShieldCheck className="w-5 h-5" />
                 <span>PreservEase Organization Terms & Conditions</span>

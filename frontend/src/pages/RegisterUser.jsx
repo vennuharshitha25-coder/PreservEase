@@ -149,7 +149,6 @@ export default function RegisterUser() {
             </div>
           </div>
 
-          {/* Terms and Conditions Checkbox + Clickable Link */}
           <div className="flex items-start gap-2.5 pt-1">
             <input
               id="userTermsCheckbox"
@@ -186,11 +185,10 @@ export default function RegisterUser() {
         </div>
       </div>
 
-      {/* Terms and Conditions Pop-up Modal */}
       {showTermsModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white max-w-lg w-full rounded-2xl shadow-xl border border-sky-100 overflow-hidden">
-            <div className="bg-gradient-to-r from-sky-600 to-sky-500 px-6 py-4 text-white flex items-center justify-between">
+            <div className="bg-linear-to-r from-sky-600 to-sky-500 px-6 py-4 text-white flex items-center justify-between">
               <div className="flex items-center gap-2 font-bold text-lg">
                 <ShieldCheck className="w-5 h-5" />
                 <span>PreservEase User Terms & Conditions</span>

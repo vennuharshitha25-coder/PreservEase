@@ -74,7 +74,7 @@ export default function OrgDashboard() {
     );
   }
 
-  // Separate Pending Requests vs Past History (Accepted / Rejected)
+
   const pendingRequests = bookings.filter((b) => b.orgBookingStatus === 'Pending');
   const historyRequests = bookings.filter(
     (b) => b.orgBookingStatus === 'Accepted' || b.orgBookingStatus === 'Rejected'
@@ -163,7 +163,6 @@ export default function OrgDashboard() {
         </button>
       </aside>
 
-      {/* Main Content Area */}
       <main className="flex-1 p-8 overflow-y-auto">
         {/* Welcome Banner */}
         <div className="bg-linear-to-r from-sky-600 to-sky-500 text-white p-6 rounded-2xl shadow-sm mb-8">
@@ -173,7 +172,6 @@ export default function OrgDashboard() {
           </p>
         </div>
 
-        {/* TAB 1: DASHBOARD (ONLY PENDING REQUESTS) */}
         {tab === 'dashboard' && (
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100">
             <div className="flex items-center justify-between mb-5">
@@ -209,7 +207,6 @@ export default function OrgDashboard() {
                         <b className="text-sky-700">₹{b.totalCost}</b>
                       </p>
 
-                      {/* Requested Crops & Quantities */}
                       <div className="flex flex-wrap gap-2 pt-1">
                         {b.items.map((item, idx) => (
                           <span
@@ -221,7 +218,6 @@ export default function OrgDashboard() {
                         ))}
                       </div>
 
-                      {/* Uploaded Crop Photos */}
                       <div className="flex gap-2 pt-2">
                         {b.cropPhotos.map((p, i) => (
                           <img
@@ -255,7 +251,6 @@ export default function OrgDashboard() {
           </div>
         )}
 
-        {/* TAB 2: MY PROFILE */}
         {tab === 'profile' && (
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100 max-w-2xl">
             <h3 className="text-xl font-bold text-slate-900 mb-5">Organization & Owner Profile</h3>
@@ -300,7 +295,6 @@ export default function OrgDashboard() {
           </div>
         )}
 
-        {/* TAB 3: BOOKING HISTORY (ACCEPTED & REJECTED) */}
         {tab === 'history' && (
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100">
             <h3 className="text-xl font-bold text-slate-900 mb-5">
@@ -360,7 +354,6 @@ export default function OrgDashboard() {
           </div>
         )}
 
-        {/* TAB 4: STORAGE DETAILS (MANAGE CROPS, TEMPERATURES & PRICES) */}
         {tab === 'storage' && (
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100">
             <div className="flex justify-between items-center mb-5">
@@ -462,7 +455,6 @@ export default function OrgDashboard() {
           </div>
         )}
 
-        {/* TAB 5: HELP & SUPPORT */}
         {tab === 'support' && (
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-sky-100 max-w-xl">
             <h3 className="text-xl font-bold text-slate-900 mb-3">Organization Help & Support</h3>
